@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict'
+import { PerspectiveCamera } from 'three'
+import { createCameras } from '../src/camera.js'
+import { vec } from '../src/shape.js'
+import { cityMap } from '../src/terrain.js'
+import { motion } from '../src/angel.js'
+
+const lens = new PerspectiveCamera(60, 1.6, 0.1, 4800)
+const cams = createCameras({ camera: lens }, cityMap())
+const step = (at, frames = 1) => {
+  for (let i = 0; i < frames; i++) cams.update(at, 1 / 60, 0, 0)
+}
+assert.equal(cams.mode, 'god')
+step(18)
+const origin = lens.position.clone(),
+  before = lens.getWorldDirection(vec())
+const viewer = cams.foot.clone()
+cams.select('roam', 18)
+step(18)
+assert(lens.position.distanceTo(origin) < 0.01)
+assert(lens.getWorldDirection(vec()).distanceTo(before) < 0.001)
+step(72, 90)
+assert(lens.position.distanceTo(origin) < 0.01, 'time cannot pull the free camera along')
+cams.turn(405, -52)
+const heading = lens.getWorldDirection(vec())
+step(78)
+assert(lens.getWorldDirection(vec()).dot(heading) < 0.7)
+cams.keys.add('KeyE')
+step(78, 36)
+cams.clear()
+assert(lens.position.y > origin.y + 10)
+const high = lens.position.clone()
+cams.keys.add('KeyS')
+step(78, 35)
+cams.clear()
+assert(lens.position.clone().sub(high).dot(lens.getWorldDirection(vec())) < -15)
+const stopped = lens.position.clone()
+step(-12, 70)
+assert(lens.position.distanceTo(stopped) < 0.001, 'no drift after releasing controls')
+cams.keys.add('KeyQ')
+cams.keys.add('ShiftLeft')
+step(-15, 780)
+cams.clear()
+assert(lens.position.y >= 0.84 && lens.position.y < 2)
+cams.centerView(79)
+step(79)
+assert.equal(cams.mode, 'god')
+assert(Math.abs(cams.active.pos.z - motion(79).z) < 0.02)
+cams.stick.x = 0.7
+step(82, 5)
+assert(cams.roaming)
+cams.select('street', 85)
+step(85)
+assert(cams.foot.equals(viewer))
+assert.equal(cams.mode, 'street')
+cams.select('god', 86)
+step(86)
+cams.keys.add('KeyW')
+step(87, 12)
+assert.equal(cams.mode, 'roam')
+cams.clear()
+console.log('Default aerial view, independent flight, descent, hold and recenter OK')

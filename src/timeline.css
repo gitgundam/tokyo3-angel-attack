@@ -1,0 +1,545 @@
+/* 事件名、目录和速度只改变内容，不改变可拖动区域的位置。 */
+#timeline {
+  --rail: #ff6244;
+  --route-bottom: var(--bar);
+  position: absolute;
+  left: 50%;
+  bottom: var(--route-bottom);
+  transform: translateX(-50%);
+  width: min(530px, calc(100vw - 630px));
+  padding: 1px 18px 4px;
+  color: #f5f9ff;
+  background: linear-gradient(108deg, #081827ed, #102236df 70%, #071727e8);
+  border: 1px solid #e2f2ff48;
+  border-radius: 12px;
+  box-shadow:
+    0 6px 23px #03122d3d,
+    inset 0 1px #fff1;
+  backdrop-filter: blur(16px);
+  pointer-events: auto;
+  touch-action: none;
+  z-index: 2;
+}
+.route-bar {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  margin: 0 -9px;
+}
+.route-bar button {
+  height: 100%;
+  width: 38px;
+  border-radius: 7px;
+}
+.route-bar button i svg {
+  width: 16px;
+  height: 16px;
+}
+.route-bar button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+#chapters {
+  flex: 1;
+  justify-content: flex-start;
+  width: auto;
+  gap: 9px;
+  padding-left: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+#chapter-no {
+  color: #ff825f;
+  font:
+    700 19px Barlow,
+    sans-serif;
+  letter-spacing: 0.025em;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#chapter-no:after {
+  content: '';
+  height: 14px;
+  width: 2px;
+  transform: skewX(-18deg);
+  background: var(--rail);
+}
+#chapters i {
+  transform: rotate(180deg);
+  opacity: 0.7;
+}
+#chapters[aria-expanded='true'] i {
+  transform: none;
+}
+#time-toggle i {
+  border-radius: 50%;
+  background: #f1f6fb;
+  color: #0a1928;
+  padding: 5px;
+}
+#time-toggle.paused i {
+  background: var(--red);
+  color: #fff;
+}
+#pace {
+  width: 54px;
+  font:
+    700 18px Barlow,
+    sans-serif;
+}
+#pace:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 15px;
+  background: #e0f0ff38;
+}
+#event-axis {
+  position: relative;
+  margin: 0 5px;
+  height: 43px;
+  --now: 0%;
+}
+.event-line {
+  position: absolute;
+  left: 0;
+  top: 8.5px;
+  width: 100%;
+  height: 8px;
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(112deg, transparent 0 8px, #0a1e311d 8px 10px),
+    linear-gradient(to right, #ff8653, var(--rail) var(--now), #506478 var(--now));
+  box-shadow:
+    inset 0 1px #fff2,
+    0 1px #010f21;
+}
+#landmarks span {
+  position: absolute;
+  top: 23px;
+  transform: translateX(-50%);
+  font:
+    500 12px/16px 'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: #c6d5e2;
+}
+#landmarks span:before {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #c1cedb;
+  box-shadow: 0 0 0 2.25px #102438;
+  left: 50%;
+  top: -10.5px;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+#landmarks .past {
+  color: #fff;
+}
+#landmarks .past:before {
+  background: var(--rail);
+}
+.epoch-thumb {
+  position: absolute;
+  top: 12.5px;
+  left: var(--now);
+  transform: translate(-50%, -50%) rotate(45deg);
+  height: 15px;
+  width: 15px;
+  border-radius: 3px;
+  border: 3px solid white;
+  background: var(--red);
+  box-shadow:
+    0 0 0 2px #0c1a29,
+    0 0 10px #ff4c2899;
+  transition: transform 0.13s;
+}
+#clock {
+  position: absolute;
+  inset: -1px -15px;
+  width: calc(100% + 30px);
+  height: calc(100% + 4px);
+  touch-action: none;
+  opacity: 0;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+#clock:active {
+  cursor: grabbing;
+}
+#event-axis.changing .epoch-thumb,
+#event-axis:hover .epoch-thumb {
+  transform: translate(-50%, -50%) rotate(45deg) scale(1.14);
+}
+#event-axis:has(:focus-visible) .event-line {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+#epoch-tip {
+  position: absolute;
+  --inset: 55px;
+  left: clamp(var(--inset), var(--preview), 100% - var(--inset));
+  bottom: calc(100% + 51px);
+  transform: translateX(-50%);
+  padding: 9px 13px;
+  background: #081726f5;
+  border: 1px solid #cbdff457;
+  border-left: 3px solid var(--rail);
+  border-radius: 5px;
+  box-shadow: 0 3px 12px #010c2670;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: none;
+}
+#epoch-tip b {
+  margin-left: 12px;
+  color: #ff9777;
+  font: 700 16px Barlow;
+}
+#landmarks .here {
+  color: #ffab88;
+  font-weight: 700;
+}
+#next-label {
+  font-size: 12px;
+  color: #afc2d3;
+  font-weight: 400;
+  letter-spacing: 0;
+  margin-left: 7px;
+}
+@media (max-width: 1040px), (pointer: coarse) {
+  #next-label {
+    display: none;
+  }
+}
+#event-axis.changing #epoch-tip {
+  --inset: 88px;
+}
+#event-axis.fine #epoch-tip {
+  bottom: calc(100% + 90px);
+  border-color: #91eaff;
+}
+#epoch-tip small:not(:empty) {
+  margin-left: 9px;
+  font-size: 11px;
+  color: #c8d6df;
+  padding-left: 9px;
+  border-left: 1px solid #ffffff54;
+}
+#event-axis.fine #epoch-tip small {
+  color: #91eaff;
+}
+#event-axis:not(.changing):has(#epoch-tip:not([hidden])):after {
+  position: absolute;
+  content: '';
+  left: var(--preview);
+  top: 4px;
+  height: 17px;
+  width: 2px;
+  background: #fff;
+  pointer-events: none;
+}
+#timeline:has(#epoch-tip:not([hidden])) ~ #journey,
+body:has(#timeline #epoch-tip:not([hidden])) #tips,
+body:has(#chapters[aria-expanded='true']) #tips {
+  visibility: hidden;
+}
+#chapter-list {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  padding: 7px;
+  max-height: calc(100dvh - 132px);
+  overflow: auto;
+  touch-action: pan-y;
+  background: #091828f7;
+  border: 1px solid #e2f2ff48;
+  border-radius: 12px;
+  box-shadow: 0 6px 32px #020f255c;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+}
+#chapter-list button {
+  font-size: 13px;
+  height: 40px;
+  border-radius: 5px;
+  justify-content: flex-start;
+  padding: 0 9px;
+  gap: 9px;
+  color: #e0e9fa;
+}
+#chapter-list b {
+  color: #92a9c0;
+  font: 700 16px Barlow;
+}
+#chapter-list [aria-current] {
+  color: white;
+  background: #ff532c35;
+}
+#chapter-list [aria-current] b {
+  color: #ff9774;
+}
+@media (hover: hover) {
+  #timeline button:enabled:hover {
+    background-color: #ffffff18;
+  }
+  #timeline [data-tip]:hover:after {
+    top: auto;
+    bottom: calc(100% + 9px);
+  }
+  #pace[data-tip]:hover:after {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+  #timeline:has(#chapters[aria-expanded='true']) [data-tip]:after {
+    display: none;
+  }
+}
+.bottom {
+  bottom: calc(var(--bar) + 105px);
+}
+#journey {
+  bottom: calc(var(--bar) + 105px);
+}
+@media (max-width: 1130px) {
+  #timeline {
+    width: min(490px, calc(100vw - 535px));
+    left: 46%;
+  }
+  .bottom,
+  #journey {
+    left: 46%;
+  }
+}
+@media (max-width: 970px) {
+  #timeline {
+    width: min(460px, calc(100vw - 450px));
+    left: 45%;
+    --route-bottom: max(13px, env(safe-area-inset-bottom));
+  }
+  #journey {
+    left: 45%;
+  }
+  body:not(.in-battle) #target {
+    right: var(--margin);
+  }
+  .act kbd {
+    display: none;
+  }
+}
+@media (max-width: 840px) {
+  #timeline {
+    left: 45%;
+    width: calc(100vw - 410px);
+  }
+  .act button {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #timeline {
+    left: 44%;
+    width: min(480px, calc(100vw - 358px));
+    --route-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  #journey {
+    bottom: calc(107px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 790px), (pointer: coarse) {
+  #timeline {
+    padding: 0 14px 2px;
+  }
+  #event-axis {
+    height: 42px;
+  }
+  #landmarks span {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  #chapters {
+    font-size: 13px;
+    gap: 6px;
+    padding-left: 6px;
+    letter-spacing: 0;
+  }
+  #chapter-no {
+    font-size: 17px;
+    gap: 6px;
+  }
+  .route-bar button {
+    width: 36px;
+  }
+  #pace {
+    width: 44px;
+    font-size: 16px;
+  }
+  #chapter-list button {
+    padding: 0 5px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  #chapter-list b {
+    font-size: 14px;
+  }
+}
+@media (max-width: 715px) and (min-height: 561px), (max-width: 715px) and (orientation: portrait) {
+  #timeline {
+    --route-bottom: max(10px, env(safe-area-inset-bottom));
+    width: min(490px, calc(100% - var(--margin) * 2));
+    left: 50%;
+  }
+  body:not(.in-battle) #target,
+  body:not(.in-battle) #stick,
+  body:not(.in-battle) #radar {
+    bottom: calc(104px + env(safe-area-inset-bottom));
+  }
+  #journey {
+    bottom: calc(225px + env(safe-area-inset-bottom));
+    left: 50%;
+  }
+}
+@media (pointer: coarse) and (max-width: 715px) and (min-height: 561px),
+  (pointer: coarse) and (max-width: 715px) and (orientation: portrait) {
+  body:not(.in-battle) #radar {
+    bottom: auto;
+  }
+  .roaming #flight-height,
+  body:not(.in-battle) #jump {
+    right: var(--margin);
+    bottom: calc(216px + env(safe-area-inset-bottom));
+  }
+  #journey {
+    left: var(--margin);
+    transform: none;
+    bottom: calc(218px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 388px), (min-width: 631px) and (max-width: 730px) {
+  .route-bar button {
+    width: 32px;
+  }
+  #pace {
+    width: 39px;
+  }
+  #chapter-list {
+    padding: 4px;
+  }
+  #chapter-list button {
+    font-size: 11px;
+    gap: 4px;
+  }
+  #chapter-list b {
+    font-size: 12px;
+  }
+  #chapters {
+    gap: 5px;
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 799px) and (min-height: 561px) {
+  #pause-badge {
+    top: calc(var(--bar) + 122px);
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) and (max-width: 655px) {
+  #timeline {
+    left: 49%;
+    width: calc(100vw - 243px);
+  }
+  .act button {
+    width: 39px;
+    padding: 0;
+  }
+  .act span,
+  .danger,
+  .act kbd {
+    display: none;
+  }
+  #target {
+    right: var(--margin);
+  }
+  body:not(.in-battle) #stick {
+    left: var(--margin);
+    width: 77px;
+    height: 77px;
+  }
+  .roaming #flight-height,
+  body:not(.in-battle) #jump {
+    right: var(--margin);
+  }
+  #journey {
+    bottom: calc(104px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 530px) and (orientation: landscape) {
+  #chapter-list {
+    width: calc(100% + 90px);
+    left: -45px;
+  }
+  #chapter-list button {
+    padding: 0 4px;
+    font-size: 11px;
+  }
+  #chapter-list b {
+    font-size: 11px;
+  }
+  .route-bar button {
+    width: 29px;
+  }
+  #pace {
+    width: 34px;
+  }
+  #chapters {
+    gap: 4px;
+    padding-left: 3px;
+    letter-spacing: 0;
+    font-size: 11px;
+  }
+  #chapter-no {
+    font-size: 14px;
+    gap: 4px;
+  }
+  #chapters i {
+    display: none;
+  }
+  #event-axis {
+    margin: 0;
+  }
+  #landmarks span {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 455px) and (orientation: landscape) {
+  #previous-event,
+  #next-event {
+    display: none;
+  }
+  #chapter-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #landmarks span {
+    letter-spacing: -0.05em;
+  }
+}
+@media (pointer: coarse) {
+  #pause-badge kbd {
+    display: none;
+  }
+}

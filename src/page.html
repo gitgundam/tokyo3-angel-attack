@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#0c1a26">
+  <title>使徒、袭来 · 第三新东京市</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2309131e'/%3E%3Cpath d='M4 24L11 8H16L9 24M11 24L18 8H23L16 24M18 24L25 8H30L23 24' fill='%23ff5038'/%3E%3C/svg%3E">
+  <style>/*STYLE*/</style>
+</head>
+<body>
+  <canvas id="scene" aria-label="第三新东京市，按 WASD 移动，拖动环顾，V 切换视角"></canvas>
+  <main id="hud">
+    <div class="shade"></div>
+    <div class="identity">
+      <div class="masthead">
+        <svg width="33" height="19" viewBox="0 0 33 19" fill="currentColor" aria-hidden="true"><path d="M8 0H15L7 19H0ZM17 0H24L16 19H9ZM26 0H33L25 19H18Z"/></svg>
+        <span>EVANGELION</span><b></b> <span>TOKYO-3</span>
+      </div>
+      <h1>使徒<span>、</span>袭来</h1>
+    </div>
+    <button id="deploy" aria-label="驾驶初号机"><i data-icon="battle"></i>驾驶初号机<kbd>B</kbd></button>
+    <button id="inspect" aria-label="查看初号机" data-tip="旋转查看初号机 C"><i data-icon="cube"></i><span>查看机体</span></button>
+    <div id="compass" aria-hidden="true"><canvas id="headings"></canvas></div>
+    <div class="topbar">
+      <div id="views" class="glass" role="group" aria-label="切换视角">
+        <button id="god" aria-pressed="true" aria-label="上帝视角" data-tip="上帝视角 1"><i data-icon="orbit"></i><span>上帝视角</span></button>
+        <button id="roam" aria-pressed="false" aria-label="自由漫游" data-tip="自由漫游 2"><i data-icon="roam"></i><span>自由漫游</span></button>
+        <button id="street" aria-pressed="false" aria-label="第一人称" data-tip="第一人称 3"><i data-icon="person"></i><span>第一人称</span></button>
+      </div>
+      <button id="sound" class="glass circle" aria-label="开启声音" data-tip="开启声音 M"><i data-icon="muted"></i></button>
+      <button id="fullscreen" class="glass circle" aria-label="全屏" data-tip="全屏 F"><i data-icon="expand"></i></button>
+      <button id="guide" class="glass circle" aria-label="操作说明" data-tip="操作说明"><i data-icon="help"></i></button>
+    </div>
+    <div id="reticle" aria-hidden="true"></div>
+    <div id="pause-badge" hidden><i data-icon="freeze"></i>时间已冻结 <kbd>T</kbd></div>
+    <div id="radar">
+      <button id="map" aria-label="打开城市地图" data-tip="城市地图 G">
+        <canvas id="mini"></canvas>
+        <span class="north">N</span><i data-icon="map"></i>
+      </button>
+      <div id="altitude" hidden><i data-icon="roam"></i><span></span></div>
+      <div id="location"><i data-icon="pin"></i><span id="place-name">南区十字路口</span></div>
+    </div>
+    <div class="bottom">
+      <div id="tips" aria-label="操作快捷键"></div>
+    </div>
+    <section id="timeline" aria-label="事件路线">
+      <div class="route-bar">
+        <button id="chapters" aria-expanded="false" aria-controls="chapter-list" aria-label="选择事件">
+          <b id="chapter-no">01</b><span id="epoch">水下接近</span><i data-icon="chevron"></i>
+          <span id="next-label" aria-hidden="true"></span>
+        </button>
+        <button id="previous-event" aria-label="上一事件"><i data-icon="prev"></i></button>
+        <button id="time-toggle" aria-label="暂停时间"><i data-icon="pause"></i></button>
+        <button id="next-event" aria-label="下一事件"><i data-icon="next"></i></button>
+        <button id="pace" aria-label="时间流速 1×，点击切换" data-tip="切换倍速">1×</button>
+      </div>
+      <div id="event-axis">
+        <div class="event-line"></div>
+        <div id="landmarks" aria-hidden="true"></div>
+        <b class="epoch-thumb"></b>
+        <input type="range" id="clock" aria-label="左右拖动改变现场时间" aria-orientation="horizontal" min="0" max="243" step=".01" value="0">
+        <div id="epoch-tip" hidden><span></span><b></b><small></small></div>
+      </div>
+      <div id="chapter-list" role="group" aria-label="全部事件" hidden></div>
+    </section>
+    <div id="target">
+      <div class="report"><span class="danger"><i data-icon="target"></i> 第三使徒</span><span class="distance"><b id="distance">167</b> m</span></div>
+      <span class="state"><em></em><span id="phase">正在接近</span></span>
+      <div class="act">
+        <button id="focus" class="glass" data-tip="保持朝向使徒 R" aria-label="看向使徒"><i data-icon="focus"></i><span>看向使徒</span><kbd>R</kbd></button>
+        <button id="hop" class="glass" aria-label="切换地点"><i data-icon="pin"></i><span>切换地点</span><kbd>G</kbd></button>
+      </div>
+    </div>
+    <div id="journey" hidden>
+      <button id="nearby"><i data-icon="arrow"></i><span>前往第三新东京市</span><kbd>J</kbd></button>
+    </div>
+    <div id="touch">
+      <div id="stick" aria-label="拖动移动"><div></div></div>
+      <div id="flight-height">
+        <button id="ascend" aria-label="持续上升"><i data-icon="ascend"></i></button>
+        <button id="descend" aria-label="持续下降"><i data-icon="descend"></i></button>
+      </div>
+      <button id="jump" aria-label="跳跃"><i data-icon="jump"></i></button>
+    </div>
+    <section id="fight" hidden aria-label="第三人称初号机对战">
+      <div class="damage-tint"></div>
+      <div class="fight-bars">
+        <div class="fighter-me">
+          <div class="bar-header"><span class="bar-no">P1</span><strong id="suit-name">初号机</strong><span class="telemetry" id="health"></span></div>
+          <div class="meter large"><i id="health-bar"></i></div>
+          <div class="meter small"><i id="stamina"></i></div>
+          <div class="bar-legend">体力 <span id="energy"></span></div>
+        </div>
+        <button id="target-lock" class="range" aria-pressed="true" aria-label="锁定使徒">
+          <i data-icon="focus"></i><span>锁定</span><b id="separation"></b><small>M</small><kbd>Q</kbd>
+        </button>
+        <div class="fighter-boss">
+          <div class="bar-header"><span class="bar-no">使徒</span><strong>水天使</strong><span class="telemetry" id="boss-health"></span></div>
+          <div class="meter large"><i id="boss-bar"></i></div>
+          <div class="meter small"><i id="barrier"></i></div>
+          <div class="bar-legend" id="barrier-desc"></div>
+        </div>
+      </div>
+      <div id="battle-notice" hidden><strong></strong><span></span><b></b></div>
+      <div id="hits" hidden><b></b> 连击</div>
+      <div id="callout"></div>
+      <div class="duel-tools">
+        <button id="skip-launch" hidden>跳过出击<kbd>Enter</kbd></button>
+        <button id="retire" aria-label="返回现场" data-tip="返回现场"><i data-icon="back"></i><span>返回现场</span></button>
+        <button id="suit-view" aria-label="查看初号机" data-tip="查看初号机 C"><i data-icon="cube"></i></button>
+        <button id="view-toggle" aria-label="切换第三人称或上帝视角" data-tip="视角 V"><i data-icon="orbit"></i></button>
+        <button id="pause-fight" aria-label="暂停对战" data-tip="暂停 P"><i data-icon="pause"></i></button>
+      </div>
+      <div id="duel-help">
+        <div class="control-tip"><kbd>WASD</kbd> 移动 <span></span> <kbd>Esc</kbd> 暂停</div>
+        <div class="actions">
+          <button data-act="light" aria-label="连击"><i data-icon="fist"></i><span>连击</span><kbd>J</kbd></button>
+          <button data-act="heavy" aria-label="重击破防"><i data-icon="burst"></i><span>重击</span><kbd>K</kbd></button>
+          <button data-act="guard" aria-label="按住格挡"><i data-icon="guard"></i><span>格挡</span><kbd>Shift</kbd></button>
+          <button data-act="dodge" aria-label="闪避"><i data-icon="dodge"></i><span>闪避</span><kbd>空格</kbd></button>
+          <button data-act="pulse" aria-label="释放共振"><i data-icon="burst"></i><span>共振</span><kbd>E</kbd><b id="charge"></b></button>
+        </div>
+      </div>
+      <div id="round-card" hidden>
+        <div class="card-box">
+          <div class="eyebrow" id="result-code"></div>
+          <h2 id="result-title"></h2><p id="result-text"></p>
+          <div class="result-actions"><button id="again">再战一次</button><button id="exit-duel">返回现场</button></div>
+        </div>
+      </div>
+    </section>
+    <div id="toast" role="status"></div>
+  </main>
+  <aside id="hangar" hidden aria-label="初号机立体展示">
+    <div class="hangar-title"><span>EVA UNIT <b>01</b></span><strong>初号机</strong></div>
+    <button class="glass circle" id="hangar-close" aria-label="关闭机体展示"><i data-icon="close"></i></button>
+    <div class="model-tools">
+      <p>拖动旋转 · 滚轮或双指缩放</p>
+      <div class="view-row"><button id="front">正面</button><button id="side">侧面</button><button id="back">背面</button><button id="detail">特写</button>
+      <button id="hangar-play"><i data-icon="battle"></i><span>驾驶初号机</span></button></div>
+    </div>
+  </aside>
+  <button id="restore" class="glass circle" hidden aria-label="显示界面"><i data-icon="eye"></i></button>
+  <dialog id="manual">
+    <button class="close" aria-label="关闭"><i data-icon="close"></i></button>
+    <div class="eyebrow">FIELD GUIDE</div>
+    <h2>现场操作</h2>
+    <p>默认从上空跟随使徒。选择自由漫游或直接移动就能飞离使徒，按 R 恢复跟随。左右拖动底部路线调整时间，点地名或事件名直接跳转。点当前事件可展开完整目录。拖动时按 Shift，手机上将手指上移再左右滑，可精细调整。</p>
+    <dl class="keyboard">
+      <dt>移动 / 奔跑 / 跳跃</dt><dd><kbd>W A S D</kbd> <kbd>Shift</kbd> <kbd>空格</kbd></dd>
+      <dt>环顾 / 缩放</dt><dd>鼠标拖动 / 滚轮</dd>
+      <dt>上帝视角 / 自由漫游 / 第一人称</dt><dd><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dd>
+      <dt>切换视角</dt><dd><kbd>V</kbd></dd>
+      <dt>看向使徒</dt><dd><kbd>R</kbd></dd>
+      <dt>漫游平移 / 下降、上升</dt><dd>右键拖动 / <kbd>Q</kbd> <kbd>E</kbd></dd>
+      <dt>空中落到街面</dt><dd>双击地面</dd>
+      <dt>城市地图 / 赶往现场</dt><dd><kbd>G</kbd> <kbd>J</kbd></dd>
+      <dt>查看机体 / 直接对战</dt><dd><kbd>C</kbd> <kbd>B</kbd></dd>
+      <dt>冻结或恢复时间</dt><dd><kbd>T</kbd></dd>
+      <dt>声音 / 全屏 / 隐藏界面</dt><dd><kbd>M</kbd> <kbd>F</kbd> <kbd>H</kbd></dd>
+    </dl>
+    <p class="touch-help">左手摇杆移动，右手拖动环顾，双指捏合缩放。上帝视角下双指拖动可平移视线。点地图选落脚点。</p>
+    <p class="quick-fight"><strong>驾驶初号机</strong><br>锁定时 W/S 进退、A/D 绕行。按 Q、鼠标中键或点距离切换自由镜头，按 R 重新锁定。方向加空格向该方向突进，不按方向则后撤。J 连击，K 重击破开力场，Shift 格挡。蓄能满后按 E 共振。击破核心后，撤出红圈或按住格挡。按住左键拖动环顾，鼠标可自由移出页面。按 Esc 或 P 暂停。</p>
+    <div class="suit-picker">
+      <button id="import-model"><i data-icon="person"></i>载入本地机甲 .glb</button>
+      <input id="model-file" type="file" accept=".glb,model/gltf-binary" hidden>
+      <button id="reset-model" hidden>恢复初号机</button>
+      <p id="model-hint">第三人称战斗支持带人形骨骼的单文件 GLB，模型仅在本机使用。</p>
+    </div>
+    <div class="commands">
+      <button id="freeze"><i data-icon="freeze"></i><span>冻结时间</span></button>
+      <button id="clean"><i data-icon="clean"></i>隐藏界面</button>
+      <button id="restart"><i data-icon="replay"></i>重回事发前</button>
+    </div>
+  </dialog>
+  <dialog id="atlas">
+    <button class="close" aria-label="关闭"><i data-icon="close"></i></button>
+    <div class="eyebrow">TOKYO-3</div>
+    <h2>城市地图</h2>
+    <p id="atlas-tip">点击地图或选择街区，落到附近的空地。</p>
+    <div class="mapgrid">
+      <canvas id="overview" aria-label="城市地图，点击选择落脚点"></canvas>
+      <div class="stations">
+        <button id="follow"><i data-icon="target"></i>前往使徒附近</button>
+        <div id="places"></div>
+        <div class="legend"><span>你的位置</span><span>第三使徒</span><span>受损建筑</span></div>
+      </div>
+    </div>
+  </dialog>
+  <div id="loading"><span>使徒、袭来</span><div></div></div>
+  <noscript>请开启浏览器的 JavaScript，进入第三新东京市。</noscript>
+  <script>/*APP*/</script>
+  <!--LICENSES-->
+</body>
+</html>
