@@ -1203,35 +1203,56 @@ body:has(#journey:not([hidden])) #tips {
 
 #github {
   position: absolute;
-  top: calc(var(--bar) + clamp(24px, 2.1vw, 44px));
+  top: calc(var(--bar) + clamp(9px, 1vw, 26px));
   left: calc(var(--margin) + clamp(184px, 16vw, 330px));
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 11px;
-  height: 34px;
-  border-radius: 7px;
-  color: white;
-  font: 13px/1 system-ui, sans-serif;
+  gap: 10px;
+  padding: 0 13px;
+  height: 52px;
+  border-radius: 9px;
+  background: #ffda44;
+  color: #121820;
+  box-shadow: 0 3px 0 #a76912, 0 6px 16px #07142155;
+  font: 600 13px/1.15 system-ui, sans-serif;
   text-decoration: none;
+  text-shadow: none;
   pointer-events: auto;
 }
-#github span {
-  color: #ff806e;
-  font-weight: bold;
+#github strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+}
+#github b {
+  font-size: 20px;
 }
 #github:hover,
 #github:focus-visible {
-  background: #071421e6;
-  border-color: var(--red);
+  background: #ffec8a;
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+@media (min-width: 1171px) and (max-width: 1350px) {
+  #github {
+    padding: 0 10px;
+    gap: 8px;
+  }
+  #github b {
+    display: none;
+  }
 }
 @media (max-width: 900px), (max-height: 560px) {
   #github {
     left: var(--margin);
     top: calc(var(--bar) + 124px);
-    height: 32px;
-    padding: 0 8px;
+    height: 42px;
+    gap: 7px;
+    padding: 0 10px;
     font-size: 12px;
+  }
+  #github strong {
+    font-size: 13px;
   }
 }
 @media (max-height: 560px) and (orientation: landscape) {
@@ -3085,8 +3106,33 @@ body:has(#chapters[aria-expanded='true']) #tips {
       </div>
       <h1>使徒<span>、</span>袭来</h1>
     </div>
-    <a id="github" class="glass" href="https://github.com/gitgundam/tokyo3-angel-attack" target="_blank" rel="noopener noreferrer" aria-label="打开作者 @gitgundam 的 GitHub 项目仓库（新标签页）">
-      <strong>GitHub</strong> @gitgundam <span aria-hidden="true">↗</span>
+    <a id="github" href="https://github.com/gitgundam/tokyo3-angel-attack" target="_blank" rel="noopener noreferrer" aria-label="打开作者 @gitgundam 的 GitHub 项目仓库（新标签页）">
+      <!-- Octicons mark-github
+MIT License
+
+Copyright (c) 2026 GitHub Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+      <svg aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/></svg>
+      <span><strong>GitHub 看源码</strong>@gitgundam</span>
+      <b aria-hidden="true">↗</b>
     </a>
     <button id="deploy" aria-label="驾驶初号机"><i data-icon="battle"></i>驾驶初号机<kbd>B</kbd></button>
     <button id="inspect" aria-label="查看初号机" data-tip="旋转查看初号机 C"><i data-icon="cube"></i><span>查看机体</span></button>
