@@ -1,3 +1,4 @@
+import musicBase64 from './bgm.mp3'
 import { salvos } from './action.js'
 import { rng, sin, smooth, clamp, vec } from './shape.js'
 import { motion, footfalls } from './angel.js'
@@ -25,6 +26,7 @@ export function soundtrack(map) {
   }
   let ctx,
     master,
+    music,
     bed,
     voices,
     noise,
@@ -64,6 +66,12 @@ export function soundtrack(map) {
     master.connect(comp)
     comp.connect(ctx.destination)
     master.gain.value = volume * 0.66
+    // Stream the embedded track separately from the positional effects.
+    music = new Audio('data:audio/mpeg;base64,' + musicBase64)
+    music.loop = true
+    const musicLevel = ctx.createGain()
+    musicLevel.gain.value = 0.55
+    ctx.createMediaElementSource(music).connect(musicLevel).connect(master)
     noise = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate)
     const data = noise.getChannelData(0),
       rand = rng(281)
@@ -222,12 +230,16 @@ export function soundtrack(map) {
       if (!window.AudioContext) return
       connect()
       ctx.resume().catch(() => {})
+      if (music.paused) music.play().catch((error) => {
+        if (error.name !== 'AbortError') console.warn('背景音乐播放失败', error)
+      })
       on = true
       bed.gain.setTargetAtTime(0.85, ctx.currentTime, 0.21)
     },
     stop() {
       on = false
       if (ctx) {
+        music.pause()
         bed.gain.setTargetAtTime(0, ctx.currentTime, 0.02)
         reset()
         setTimeout(() => {

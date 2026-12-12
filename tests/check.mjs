@@ -58,6 +58,11 @@ const errors = []
 async function exercise(viewport, phone = false) {
   const tab = await browser.newPage({ offline: true, viewport, isMobile: phone, hasTouch: phone })
   await tab.addInitScript(() => {
+    const createSource = AudioContext.prototype.createMediaElementSource
+    AudioContext.prototype.createMediaElementSource = function (element) {
+      window.testMusic = element
+      return createSource.call(this, element)
+    }
     // 回归测试也不允许网页申请鼠标锁。
     Element.prototype.requestPointerLock = () => {
       throw new Error('Unexpected pointer lock request')
@@ -99,7 +104,10 @@ async function exercise(viewport, phone = false) {
   assert((await range()) > 100)
   await click('#sound')
   assert.equal(await page.getAttribute('#sound', 'aria-label'), '静音')
+  await page.waitForFunction(() => window.testMusic?.currentTime > 0.1)
+  assert(await page.evaluate(() => testMusic.loop && !testMusic.paused))
   await click('#sound')
+  assert(await page.evaluate(() => testMusic.paused))
   await click('#guide')
   await click('#freeze')
   await page.waitForSelector('#pause-badge')

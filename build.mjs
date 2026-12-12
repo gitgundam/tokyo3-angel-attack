@@ -48,6 +48,7 @@ async function bundle() {
     write: false,
     minify: true,
     bundle: true,
+    loader: { '.mp3': 'base64' },
     format: 'iife',
     target: ['es2020'],
     legalComments: 'inline',
