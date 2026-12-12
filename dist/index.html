@@ -1201,6 +1201,47 @@ body:has(#journey:not([hidden])) #tips {
   }
 }
 
+#github {
+  position: absolute;
+  top: calc(var(--bar) + clamp(24px, 2.1vw, 44px));
+  left: calc(var(--margin) + clamp(184px, 16vw, 330px));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px;
+  height: 34px;
+  border-radius: 7px;
+  color: white;
+  font: 13px/1 system-ui, sans-serif;
+  text-decoration: none;
+  pointer-events: auto;
+}
+#github span {
+  color: #ff806e;
+  font-weight: bold;
+}
+#github:hover,
+#github:focus-visible {
+  background: #071421e6;
+  border-color: var(--red);
+}
+@media (max-width: 900px), (max-height: 560px) {
+  #github {
+    left: var(--margin);
+    top: calc(var(--bar) + 124px);
+    height: 32px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #github {
+    left: auto;
+    right: var(--margin);
+    top: calc(var(--bar) + 50px);
+  }
+}
+
 .in-battle #hud > :not(#fight):not(#touch):not(#toast):not(.shade):not(.topbar) {
   display: none !important;
 }
@@ -3044,6 +3085,9 @@ body:has(#chapters[aria-expanded='true']) #tips {
       </div>
       <h1>使徒<span>、</span>袭来</h1>
     </div>
+    <a id="github" class="glass" href="https://github.com/gitgundam/tokyo3-angel-attack" target="_blank" rel="noopener noreferrer" aria-label="打开作者 @gitgundam 的 GitHub 项目仓库（新标签页）">
+      <strong>GitHub</strong> @gitgundam <span aria-hidden="true">↗</span>
+    </a>
     <button id="deploy" aria-label="驾驶初号机"><i data-icon="battle"></i>驾驶初号机<kbd>B</kbd></button>
     <button id="inspect" aria-label="查看初号机" data-tip="旋转查看初号机 C"><i data-icon="cube"></i><span>查看机体</span></button>
     <div id="compass" aria-hidden="true"><canvas id="headings"></canvas></div>

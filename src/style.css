@@ -1191,3 +1191,44 @@ body:has(#journey:not([hidden])) #tips {
     height: calc(100% - env(safe-area-inset-bottom, 0px));
   }
 }
+
+#github {
+  position: absolute;
+  top: calc(var(--bar) + clamp(24px, 2.1vw, 44px));
+  left: calc(var(--margin) + clamp(184px, 16vw, 330px));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px;
+  height: 34px;
+  border-radius: 7px;
+  color: white;
+  font: 13px/1 system-ui, sans-serif;
+  text-decoration: none;
+  pointer-events: auto;
+}
+#github span {
+  color: #ff806e;
+  font-weight: bold;
+}
+#github:hover,
+#github:focus-visible {
+  background: #071421e6;
+  border-color: var(--red);
+}
+@media (max-width: 900px), (max-height: 560px) {
+  #github {
+    left: var(--margin);
+    top: calc(var(--bar) + 124px);
+    height: 32px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #github {
+    left: auto;
+    right: var(--margin);
+    top: calc(var(--bar) + 50px);
+  }
+}

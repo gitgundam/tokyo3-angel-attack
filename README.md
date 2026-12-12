@@ -1,6 +1,6 @@
 # 使徒、袭来 · 第三新东京市
 
-[在线游戏](https://tokyo3-angel-attack.pages.dev/) · [直接出击](https://tokyo3-angel-attack.pages.dev/#battle)
+作者 [@gitgundam](https://github.com/gitgundam) · [在线游戏](https://tokyo3-angel-attack.pages.dev/) · [直接出击](https://tokyo3-angel-attack.pages.dev/#battle)
 
 手机默认横屏。开启竖屏锁定时，网页会旋转游戏画面和触控区域。横竖屏切换不重载游戏。
 
