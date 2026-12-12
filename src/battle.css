@@ -711,7 +711,7 @@ body:not(.inspecting):not(.in-battle) #scene:active {
   #inspect {
     right: var(--margin);
     left: auto;
-    top: calc(var(--bar) + 100px);
+    top: calc(var(--bar) + 152px);
   }
 }
 @media (pointer: coarse) and (max-width: 700px) {
@@ -808,7 +808,7 @@ body:not(.inspecting):not(.in-battle) #scene:active {
     width: 16px;
     height: 16px;
   }
-  body:not(.in-battle) :is(#guide, #sound, #inspect, #deploy) {
+  body:not(.in-battle) :is(#guide, #sound, #inspect, .launch-actions) {
     top: calc(var(--bar) + 4px);
     position: absolute;
     height: 37px;
@@ -825,8 +825,11 @@ body:not(.inspecting):not(.in-battle) #scene:active {
     right: calc(var(--margin) + 84px);
     border-radius: 50%;
   }
-  #deploy {
+  .launch-actions {
     right: calc(var(--margin) + 126px);
+  }
+  #deploy {
+    height: 37px;
     padding: 0 10px;
     font-size: 12px;
     gap: 6px;
@@ -983,9 +986,11 @@ body:not(.inspecting):not(.in-battle) #scene:active {
   #views {
     padding: 3px;
   }
-  #deploy {
+  .launch-actions {
     left: calc(var(--margin) + 115px);
     top: var(--bar);
+  }
+  #deploy {
     font-size: 12px;
     height: 39px;
   }
@@ -1090,6 +1095,8 @@ body:not(.inspecting):not(.in-battle) #scene:active {
     font-size: 0;
     gap: 4px;
     padding: 0 7px;
+  }
+  .launch-actions {
     left: calc(var(--margin) + 104px);
   }
   #deploy i {
@@ -1124,7 +1131,7 @@ body:not(.inspecting):not(.in-battle) #scene:active {
   .identity {
     display: none;
   }
-  #deploy {
+  .launch-actions {
     left: var(--margin);
   }
   #inspect {

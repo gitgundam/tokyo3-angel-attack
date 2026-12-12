@@ -1072,10 +1072,13 @@ dd kbd {
     background: var(--red);
   }
 }
-#deploy {
+.launch-actions {
   position: absolute;
+  display: grid;
   top: calc(var(--bar) + clamp(78px, 6.2vw, 116px));
   left: var(--margin);
+}
+#deploy {
   height: 37px;
   padding: 0 12px;
   gap: 8px;
@@ -1110,8 +1113,10 @@ body:has(#journey:not([hidden])) #tips {
   opacity: 0;
 }
 @media (max-width: 700px) {
-  #deploy {
+  .launch-actions {
     top: calc(var(--bar) + 57px);
+  }
+  #deploy {
     font-size: 12px;
     padding: 0 9px;
     height: 31px;
@@ -1124,7 +1129,7 @@ body:has(#journey:not([hidden])) #tips {
   }
 }
 @media (pointer: coarse) {
-  #deploy {
+  .launch-actions {
     left: auto;
     right: var(--margin);
     top: calc(var(--bar) + 54px);
@@ -1134,16 +1139,13 @@ body:has(#journey:not([hidden])) #tips {
   }
 }
 @media (max-width: 700px) and (pointer: coarse) {
-  #deploy {
+  .launch-actions {
     top: calc(var(--bar) + 46px);
   }
 }
 @media (max-height: 560px) and (orientation: landscape) {
-  #deploy {
-    left: calc(var(--margin) + 145px);
+  .launch-actions {
     right: auto;
-    top: var(--bar);
-    height: 33px;
   }
   #target {
     right: calc(var(--margin) + 26px);
@@ -1194,29 +1196,30 @@ body:has(#journey:not([hidden])) #tips {
 
 #github {
   position: absolute;
-  top: calc(var(--bar) + clamp(9px, 1vw, 26px));
-  left: calc(var(--margin) + clamp(184px, 16vw, 330px));
+  top: calc(100% + 9px);
+  left: 0;
+  width: max(100%, 143px);
+  justify-content: center;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 13px;
-  height: 52px;
-  border-radius: 9px;
+  gap: 6px;
+  height: 42px;
+  border-radius: 4px 9px 9px 4px;
   background: #ffda44;
   color: #121820;
   box-shadow: 0 3px 0 #a76912, 0 6px 16px #07142155;
-  font: 600 13px/1.15 system-ui, sans-serif;
+  font: 600 12px/1.15 system-ui, sans-serif;
   text-decoration: none;
   text-shadow: none;
   pointer-events: auto;
 }
 #github strong {
   display: block;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 800;
 }
 #github b {
-  font-size: 20px;
+  font-size: 16px;
 }
 #github:hover,
 #github:focus-visible {
@@ -1224,32 +1227,14 @@ body:has(#journey:not([hidden])) #tips {
   outline: 2px solid white;
   outline-offset: 3px;
 }
-@media (min-width: 1171px) and (max-width: 1350px) {
-  #github {
-    padding: 0 10px;
-    gap: 8px;
-  }
-  #github b {
-    display: none;
-  }
-}
-@media (max-width: 900px), (max-height: 560px) {
-  #github {
-    left: var(--margin);
-    top: calc(var(--bar) + 124px);
-    height: 42px;
-    gap: 7px;
-    padding: 0 10px;
-    font-size: 12px;
-  }
-  #github strong {
-    font-size: 13px;
-  }
-}
-@media (max-height: 560px) and (orientation: landscape) {
+@media (pointer: coarse) and (min-height: 561px) {
   #github {
     left: auto;
-    right: var(--margin);
-    top: calc(var(--bar) + 50px);
+    right: 0;
+  }
+}
+@media (max-width: 535px) and (orientation: landscape) {
+  #github {
+    left: 88px;
   }
 }
